@@ -330,7 +330,9 @@ Request data in this format.
 The allowed values for each type of record are:
 
 * Reads: BAM (default), CRAM.
-* Variants: VCF (default), BCF.
+* Variants: VCF (default), VCFTEXT, BCF.
+
+See the [GET query parameters](#query-parameters) for the VCF compression rules and the meaning of `VCFTEXT`.
 
 The server SHOULD reply with an `UnsupportedFormat` error if the requested format is not supported.
 </td></tr>
@@ -350,7 +352,7 @@ If `class` is specified, its value MUST be one of the following:
 `header`
 </td><td>
 
-Request the SAM/CRAM/VCF headers only.
+Request the SAM/CRAM/VCF headers only, in the format specified by `format` or the respective default format.
 
 The server SHOULD respond with an `InvalidInput` error if any parameters other than `format` are specified at the same time as `"class" : "header"`.
 </td></tr>
@@ -361,7 +363,7 @@ The server SHOULD respond with an `InvalidInput` error if any parameters other t
 `fields`  _optional array of strings_
 </td><td>
 
-List of fields to include.  See Field filtering.
+List of fields to include, default: all. See [Field filtering](#field-filtering).
   <table><tbody><tr markdown="block"><td>
 
 Field name _string_
@@ -413,6 +415,8 @@ The server SHOULD respond with an `InvalidInput` error if the region list is emp
 
 The reference sequence name, for example "chr1", "1", or "chrX".
 
+For the reads endpoint, `"*"` requests unplaced unmapped reads, as described for the [GET query parameters](#query-parameters).
+
 The server SHOULD respond with an `InvalidInput` error if `referenceName` is not specified.
 
 The server SHOULD reply with a `NotFound` error if the requested reference does not exist.
@@ -426,6 +430,8 @@ The start position of the range on the reference, 0-based, inclusive.
 
 If not present, data will be returned starting from the first base in `referenceName`.
 
+The server SHOULD respond with an `InvalidInput` error if `start` is specified and `referenceName` is `"*"`.
+
 The server SHOULD respond with an `InvalidRange` error if `start` and `end`
 are specified and `start` is greater than or equal to `end`.
   </td></tr>
@@ -437,6 +443,8 @@ are specified and `start` is greater than or equal to `end`.
 The end position of the range on the reference, 0-based exclusive.
 
 If not present, data will be returned up to the end of the reference.
+
+The server SHOULD respond with an `InvalidInput` error if `end` is specified and `referenceName` is `"*"`.
 
 The server SHOULD respond with an `InvalidRange` error if `start` and `end`
 are specified and `start` is greater than or equal to `end`.
